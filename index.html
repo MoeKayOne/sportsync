@@ -11675,6 +11675,38 @@ var CalendarOff = createLucideIcon("calendar-off", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var CalendarPlus = createLucideIcon("calendar-plus", [
+	["path", {
+		d: "M16 19h6",
+		key: "xwg31i"
+	}],
+	["path", {
+		d: "M16 2v4",
+		key: "4m81vk"
+	}],
+	["path", {
+		d: "M19 16v6",
+		key: "tddt3s"
+	}],
+	["path", {
+		d: "M21 12.598V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.5",
+		key: "1glfrc"
+	}],
+	["path", {
+		d: "M3 10h18",
+		key: "8toen8"
+	}],
+	["path", {
+		d: "M8 2v4",
+		key: "1cmpym"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var ChartNoAxesColumn = createLucideIcon("chart-no-axes-column", [
 	["path", {
 		d: "M5 21v-6",
@@ -13126,7 +13158,7 @@ function formatKickoffTime(game, includeZone = false) {
 		includeDate: "never"
 	});
 }
-function CalendarView({ scale, onChangeScale, anchorDate, events, isLoading, isStarred, onToggleStar, onOpenDetail, onLaunchPip, onJumpToDay, onResetFilters, hasActiveFilter }) {
+function CalendarView({ scale, onChangeScale, anchorDate, events, isLoading, isStarred, onToggleStar, onOpenDetail, onLaunchPip, onExportIcs, onJumpToDay, onResetFilters, hasActiveFilter }) {
 	const todayKey = (0, import_react.useMemo)(() => getLocalDateKey(/* @__PURE__ */ new Date()), []);
 	const anchorKey = (0, import_react.useMemo)(() => getLocalDateKey(anchorDate), [anchorDate]);
 	const localTzAbbr = (0, import_react.useMemo)(() => getLocalTimeZoneAbbr(anchorDate), [anchorDate]);
@@ -13576,6 +13608,18 @@ function CalendarView({ scale, onChangeScale, anchorDate, events, isLoading, isS
 											},
 											className: "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600/10 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-400 hover:text-white text-xs font-semibold transition-colors whitespace-nowrap",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tv, { className: "w-3.5 h-3.5" }), "Watch"]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: (e) => {
+												e.stopPropagation();
+												onExportIcs(game);
+											},
+											disabled: !game.date,
+											title: "Export calendar invite (.ics)",
+											"aria-label": `Export ${game.away.shortName} at ${game.home.shortName} to calendar (.ics)`,
+											className: "p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-40",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CalendarPlus, { className: "w-4 h-4" })
 										})
 									]
 								})
@@ -24192,7 +24236,7 @@ function WinProbabilityBar({ winProbability, awayAbbr, homeAbbr, variant }) {
 	});
 }
 // src/components/GameCard.tsx
-function GameCard({ game, isStarred, onToggleStar, onLaunchPip, onOpenDetail }) {
+function GameCard({ game, isStarred, onToggleStar, onLaunchPip, onOpenDetail, onExportIcs }) {
 	const isLive = game.state === "in";
 	const isPost = game.state === "post";
 	const hasFav = isStarred(game.home.key) || isStarred(game.away.key);
@@ -24297,6 +24341,18 @@ function GameCard({ game, isStarred, onToggleStar, onLaunchPip, onOpenDetail }) 
 							},
 							className: "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600/10 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-400 hover:text-white text-xs font-semibold transition-colors whitespace-nowrap",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tv, { className: "w-3.5 h-3.5" }), "Watch"]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: (e) => {
+								e.stopPropagation();
+								onExportIcs(game);
+							},
+							disabled: !game.date,
+							title: "Export calendar invite (.ics)",
+							"aria-label": `Export ${game.away.shortName} at ${game.home.shortName} to calendar (.ics)`,
+							className: "p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-40",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CalendarPlus, { className: "w-4 h-4" })
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 							href: game.espnUrl,
@@ -24519,7 +24575,7 @@ var DrawerErrorBoundary = class extends import_react.Component {
 		return this.props.children;
 	}
 };
-function GameDetailDrawer({ game, onClose, isStarred, onToggleStar, onLaunchPip }) {
+function GameDetailDrawer({ game, onClose, isStarred, onToggleStar, onLaunchPip, onExportIcs }) {
 	const [h2hMeetings, setH2hMeetings] = (0, import_react.useState)([]);
 	const [h2hLoading, setH2hLoading] = (0, import_react.useState)(false);
 	const [h2hError, setH2hError] = (0, import_react.useState)(false);
@@ -24912,21 +24968,32 @@ function GameDetailDrawer({ game, onClose, isStarred, onToggleStar, onLaunchPip 
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900 flex items-center gap-2.5 shrink-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => {
-								onLaunchPip(game);
-								onClose();
-							},
-							className: "flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors whitespace-nowrap",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tv, { className: "w-4 h-4" }), "Watch in Stream PiP"]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-							href: game.espnUrl,
-							target: "_blank",
-							rel: "noopener noreferrer",
-							className: "inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors whitespace-nowrap",
-							children: ["ESPN", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, { className: "w-3.5 h-3.5" })]
-						})]
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => {
+									onLaunchPip(game);
+									onClose();
+								},
+								className: "flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors whitespace-nowrap",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tv, { className: "w-4 h-4" }), "Watch in Stream PiP"]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => onExportIcs(game),
+								disabled: !game.date,
+								title: "Export calendar invite (.ics)",
+								className: "inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-500/50 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors disabled:opacity-40 whitespace-nowrap",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CalendarPlus, { className: "w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" }), ".ics"]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+								href: game.espnUrl,
+								target: "_blank",
+								rel: "noopener noreferrer",
+								className: "inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors whitespace-nowrap",
+								children: ["ESPN", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, { className: "w-3.5 h-3.5" })]
+							})
+						]
 					})
 				]
 			}, game.id)
@@ -24935,7 +25002,7 @@ function GameDetailDrawer({ game, onClose, isStarred, onToggleStar, onLaunchPip 
 	return (0, import_react_dom.createPortal)(drawerContent, document.body);
 }
 // src/components/GameListRow.tsx
-function GameListRow({ game, isStarred, onToggleStar, onLaunchPip, onOpenDetail }) {
+function GameListRow({ game, isStarred, onToggleStar, onLaunchPip, onOpenDetail, onExportIcs }) {
 	const isLive = game.state === "in";
 	const isPost = game.state === "post";
 	const awayStar = isStarred(game.away.key);
@@ -25051,6 +25118,18 @@ function GameListRow({ game, isStarred, onToggleStar, onLaunchPip, onOpenDetail 
 						},
 						className: "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600/10 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-400 hover:text-white text-xs font-semibold transition-colors whitespace-nowrap",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tv, { className: "w-3.5 h-3.5" }), "Stream"]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: (e) => {
+							e.stopPropagation();
+							onExportIcs(game);
+						},
+						disabled: !game.date,
+						title: "Export calendar invite (.ics)",
+						"aria-label": `Export ${game.away.shortName} at ${game.home.shortName} to calendar (.ics)`,
+						className: "p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-40",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CalendarPlus, { className: "w-4 h-4" })
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 						href: game.espnUrl,
@@ -57715,6 +57794,89 @@ function sendBrowserNotification(title, body, options) {
 		return false;
 	}
 }
+// src/utils/icsExport.ts
+function formatIcsUtcTimestamp(date) {
+	return `${date.getUTCFullYear()}${String(date.getUTCMonth() + 1).padStart(2, "0")}${String(date.getUTCDate()).padStart(2, "0")}T${String(date.getUTCHours()).padStart(2, "0")}${String(date.getUTCMinutes()).padStart(2, "0")}${String(date.getUTCSeconds()).padStart(2, "0")}Z`;
+}
+function escapeIcsText(value) {
+	return value.replace(/\\/g, "\\\\").replace(/\r\n|\r|\n/g, "\\n").replace(/;/g, "\\;").replace(/,/g, "\\,");
+}
+function foldIcsLine(line) {
+	const maxChars = 74;
+	if (line.length <= maxChars) return line;
+	const parts = [];
+	let offset = 0;
+	while (offset < line.length) {
+		const chunkLen = offset === 0 ? maxChars : 73;
+		const chunk = line.slice(offset, offset + chunkLen);
+		parts.push(offset === 0 ? chunk : ` ${chunk}`);
+		offset += chunkLen;
+	}
+	return parts.join("\r\n");
+}
+function getDurationMinutes(leagueId) {
+	if (leagueId === "nfl" || leagueId === "ncaaf") return 195;
+	if (leagueId === "nba") return 150;
+	return 120;
+}
+function sanitizeFileSlug(value) {
+	return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+function buildGameIcsContent(game) {
+	const startMs = Date.parse(game.date || "");
+	if (!Number.isFinite(startMs)) return null;
+	const startDate = new Date(startMs);
+	const endDate = new Date(startMs + getDurationMinutes(game.leagueId) * 6e4);
+	const nowDate = /* @__PURE__ */ new Date();
+	const summary = `${game.away.name} at ${game.home.name} (${game.leagueName})`;
+	const location = [game.venue, game.venueLocation].filter(Boolean).join(", ");
+	const descriptionLines = [`League: ${game.leagueName}`, `Matchup: ${game.away.name} at ${game.home.name}`];
+	if (game.network) descriptionLines.push(`Broadcast: ${game.network}`);
+	if (game.streamLinks.length > 0) descriptionLines.push(`Watch on: ${game.streamLinks.map((s) => s.name).join(", ")}`);
+	if (location) descriptionLines.push(`Venue: ${location}`);
+	if (game.espnUrl) descriptionLines.push(`ESPN: ${game.espnUrl}`);
+	const lines = [
+		"BEGIN:VCALENDAR",
+		"VERSION:2.0",
+		"PRODID:-//SportSync//Live Scoreboard Hub//EN",
+		"CALSCALE:GREGORIAN",
+		"METHOD:PUBLISH",
+		"BEGIN:VEVENT",
+		`UID:${`sportsync-${sanitizeFileSlug(game.leagueId)}-${sanitizeFileSlug(game.id)}@sportsync.app`}`,
+		`DTSTAMP:${formatIcsUtcTimestamp(nowDate)}`,
+		`DTSTART:${formatIcsUtcTimestamp(startDate)}`,
+		`DTEND:${formatIcsUtcTimestamp(endDate)}`,
+		`SUMMARY:${escapeIcsText(summary)}`,
+		`DESCRIPTION:${escapeIcsText(descriptionLines.join("\n"))}`
+	];
+	if (location) lines.push(`LOCATION:${escapeIcsText(location)}`);
+	if (game.espnUrl) lines.push(`URL:${game.espnUrl}`);
+	lines.push("STATUS:CONFIRMED", "END:VEVENT", "END:VCALENDAR");
+	return `${lines.map(foldIcsLine).join("\r\n")}\r\n`;
+}
+function buildGameIcsFilename(game) {
+	const startDate = new Date(game.date || Date.now());
+	const datePart = Number.isNaN(startDate.getTime()) ? "match" : `${startDate.getFullYear()}-${String(startDate.getMonth() + 1).padStart(2, "0")}-${String(startDate.getDate()).padStart(2, "0")}`;
+	return `${sanitizeFileSlug(`${game.leagueId}-${game.away.abbr}-at-${game.home.abbr}-${datePart}`) || "sportsync-game"}.ics`;
+}
+function exportGameToIcs(game) {
+	const content = buildGameIcsContent(game);
+	if (!content) return { ok: false };
+	const filename = buildGameIcsFilename(game);
+	const blob = new Blob([content], { type: "text/calendar;charset=utf-8" });
+	const url = URL.createObjectURL(blob);
+	const link = document.createElement("a");
+	link.href = url;
+	link.download = filename;
+	document.body.appendChild(link);
+	link.click();
+	document.body.removeChild(link);
+	window.setTimeout(() => URL.revokeObjectURL(url), 1e3);
+	return {
+		ok: true,
+		filename
+	};
+}
 // src/App.tsx
 function readStoredJson(key, fallback) {
 	try {
@@ -58106,6 +58268,10 @@ function App() {
 		setDriveUser(user);
 		setDriveAccessToken(token);
 	}, []);
+	const handleExportGameIcs = (0, import_react.useCallback)((game) => {
+		if (exportGameToIcs(game).ok) showToast(`Exported ${game.away.abbr} @ ${game.home.abbr} calendar (.ics)`);
+		else showToast("Start time unavailable for calendar export");
+	}, [showToast]);
 	const handleCycleMobileTheme = () => {
 		const order = [
 			"auto",
@@ -58410,6 +58576,7 @@ function App() {
 						onToggleStar: toggleFavoriteTeam,
 						onOpenDetail: setSelectedGame,
 						onLaunchPip: launchGameInPip,
+						onExportIcs: handleExportGameIcs,
 						onJumpToDay: handleJumpToDay,
 						onResetFilters: handleResetFilters,
 						hasActiveFilter: activeFilter !== "ALL" || Boolean(searchQuery.trim())
@@ -58517,7 +58684,8 @@ function App() {
 										isStarred: isTeamStarred,
 										onToggleStar: toggleFavoriteTeam,
 										onLaunchPip: launchGameInPip,
-										onOpenDetail: setSelectedGame
+										onOpenDetail: setSelectedGame,
+										onExportIcs: handleExportGameIcs
 									}, game.id))
 								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden",
@@ -58526,7 +58694,8 @@ function App() {
 										isStarred: isTeamStarred,
 										onToggleStar: toggleFavoriteTeam,
 										onLaunchPip: launchGameInPip,
-										onOpenDetail: setSelectedGame
+										onOpenDetail: setSelectedGame,
+										onExportIcs: handleExportGameIcs
 									}, game.id))
 								})]
 							}, league.id);
@@ -58539,7 +58708,8 @@ function App() {
 				onClose: handleCloseDetail,
 				isStarred: isTeamStarred,
 				onToggleStar: toggleFavoriteTeam,
-				onLaunchPip: launchGameInPip
+				onLaunchPip: launchGameInPip,
+				onExportIcs: handleExportGameIcs
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PipStreamDeck, {
 				pip,
@@ -61234,6 +61404,10 @@ function App() {
     background-color: var(--color-slate-100);
   }
 
+  .disabled\:opacity-40:disabled {
+    opacity: .4;
+  }
+
   .disabled\:opacity-60:disabled {
     opacity: .6;
   }
@@ -62214,7 +62388,7 @@ function App() {
   }
 }
 /*$vite$:1*/</style>
-  <script src="/_aistudio-iframe.js?v=29045eb3"></script></head>
+  <script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
   <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-emerald-500/25">
     <div id="root"></div>
   </body>
