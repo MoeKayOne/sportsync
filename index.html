@@ -12466,6 +12466,15 @@ var LEAGUES = [
 		defaultStreams: [STREAM_SERVICES.paramountPlus, STREAM_SERVICES.youtubeTv]
 	},
 	{
+		id: "concacaf_w_championship",
+		category: "North American Soccer",
+		name: "CONCACAF W Championship",
+		sport: "soccer",
+		league: "concacaf.womens.championship",
+		endpoint: "https://site.api.espn.com/apis/site/v2/sports/soccer/concacaf.womens.championship/scoreboard",
+		defaultStreams: [STREAM_SERVICES.paramountPlus, STREAM_SERVICES.youtubeTv]
+	},
+	{
 		id: "copa_libertadores",
 		category: "South American Soccer",
 		name: "Copa Libertadores",
@@ -12500,6 +12509,15 @@ var LEAGUES = [
 		league: "eng.1",
 		endpoint: "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard",
 		defaultStreams: [STREAM_SERVICES.peacock, STREAM_SERVICES.youtubeTv]
+	},
+	{
+		id: "wsl",
+		category: "International & European Soccer",
+		name: "Women's Super League",
+		sport: "soccer",
+		league: "eng.w.1",
+		endpoint: "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.w.1/scoreboard",
+		defaultStreams: [STREAM_SERVICES.espnPlus, STREAM_SERVICES.paramountPlus]
 	},
 	{
 		id: "ucl",
@@ -13143,10 +13161,12 @@ var LEAGUE_SHORT = {
 	nwsl: "NWSL",
 	concacaf_champions: "CCC",
 	concacaf_nations: "CNL",
+	concacaf_w_championship: "CWC",
 	copa_libertadores: "LIB",
 	copa_america: "COPA",
 	copa_america_femenina: "CAF",
 	epl: "EPL",
+	wsl: "WSL",
 	ucl: "UCL",
 	nations_league: "UNL",
 	uefa_w_nations: "UWNL"
@@ -60048,6 +60068,10 @@ function App() {
     }
   }
 
+  .border-rose-500 {
+    border-color: var(--color-rose-500);
+  }
+
   .border-rose-500\/20 {
     border-color: #ff235733;
   }
@@ -60657,6 +60681,10 @@ function App() {
     padding-block: calc(var(--spacing) * 16);
   }
 
+  .pt-0 {
+    padding-top: 0;
+  }
+
   .pt-0\.5 {
     padding-top: calc(var(--spacing) * .5);
   }
@@ -60909,6 +60937,10 @@ function App() {
 
   .text-white {
     color: var(--color-white);
+  }
+
+  .lowercase {
+    text-transform: lowercase;
   }
 
   .uppercase {
