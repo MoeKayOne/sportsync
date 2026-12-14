@@ -12412,6 +12412,26 @@ var LEAGUES = [
 		defaultStreams: [STREAM_SERVICES.espnPlus, STREAM_SERVICES.youtubeTv]
 	},
 	{
+		id: "ncaam_basketball",
+		category: "College Sports (NCAA)",
+		name: "NCAA D1 Men's Basketball",
+		sport: "basketball",
+		league: "mens-college-basketball",
+		endpoint: "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard",
+		defaultQuery: "groups=50&limit=300",
+		defaultStreams: [STREAM_SERVICES.espnPlus, STREAM_SERVICES.youtubeTv]
+	},
+	{
+		id: "ncaaw_basketball",
+		category: "College Sports (NCAA)",
+		name: "NCAA D1 Women's Basketball",
+		sport: "basketball",
+		league: "womens-college-basketball",
+		endpoint: "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/scoreboard",
+		defaultQuery: "groups=50&limit=300",
+		defaultStreams: [STREAM_SERVICES.espnPlus, STREAM_SERVICES.youtubeTv]
+	},
+	{
 		id: "ncaam_soccer",
 		category: "College Sports (NCAA)",
 		name: "NCAA D1 Men's Soccer",
@@ -12846,13 +12866,17 @@ function enumerateApiDays(startDate, endDate) {
 	}
 	return days;
 }
+function buildLeagueScoreboardUrl(league, queryString) {
+	const parts = [queryString, league.defaultQuery].filter(Boolean);
+	return parts.length > 0 ? `${league.endpoint}?${parts.join("&")}` : league.endpoint;
+}
 async function fetchSingleQuery(league, queryString, signal, forceRefresh = false) {
 	const cacheKey = `${league.id}:${queryString}`;
 	if (!forceRefresh) {
 		const cached = queryResultCache.get(cacheKey);
 		if (cached && Date.now() - cached.timestamp < RANGE_CACHE_TTL_MS) return cached.events;
 	}
-	const res = await fetch(`${league.endpoint}?${queryString}`, { signal });
+	const res = await fetch(buildLeagueScoreboardUrl(league, queryString), { signal });
 	if (!res.ok) throw new Error(`HTTP ${res.status}`);
 	const events = normalizeEspnEvents((await res.json()).events || [], league);
 	queryResultCache.set(cacheKey, {
@@ -13155,6 +13179,8 @@ var LEAGUE_SHORT = {
 	nfl: "NFL",
 	nba: "NBA",
 	ncaaf: "NCAAF",
+	ncaam_basketball: "NCAAM",
+	ncaaw_basketball: "NCAAW",
 	ncaam_soccer: "NCAA M",
 	ncaaw_soccer: "NCAA W",
 	mls: "MLS",
@@ -57836,7 +57862,7 @@ function foldIcsLine(line) {
 }
 function getDurationMinutes(leagueId) {
 	if (leagueId === "nfl" || leagueId === "ncaaf") return 195;
-	if (leagueId === "nba") return 150;
+	if (leagueId === "nba" || leagueId === "ncaam_basketball" || leagueId === "ncaaw_basketball") return 150;
 	return 120;
 }
 function sanitizeFileSlug(value) {
@@ -58030,7 +58056,7 @@ function App() {
 		try {
 			const results = await Promise.all(LEAGUES.map(async (league) => {
 				try {
-					const res = await fetch(`${league.endpoint}?dates=${dateParam}`, { signal });
+					const res = await fetch(buildLeagueScoreboardUrl(league, `dates=${dateParam}`), { signal });
 					if (!res.ok) throw new Error(`HTTP ${res.status}`);
 					const data = await res.json();
 					return {
@@ -62420,7 +62446,7 @@ function App() {
   }
 }
 /*$vite$:1*/</style>
-  <script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
+  <script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
   <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-emerald-500/25">
     <div id="root"></div>
   </body>
