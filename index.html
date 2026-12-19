@@ -12313,6 +12313,38 @@ var TriangleAlert = createLucideIcon("triangle-alert", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Trophy = createLucideIcon("trophy", [
+	["path", {
+		d: "M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978",
+		key: "1n3hpd"
+	}],
+	["path", {
+		d: "M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978",
+		key: "rfe1zi"
+	}],
+	["path", {
+		d: "M18 9h1.5a1 1 0 0 0 0-5H18",
+		key: "7xy6bh"
+	}],
+	["path", {
+		d: "M4 22h16",
+		key: "57wxv0"
+	}],
+	["path", {
+		d: "M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z",
+		key: "1mhfuq"
+	}],
+	["path", {
+		d: "M6 9H4.5a1 1 0 0 1 0-5H6",
+		key: "tex48p"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Tv = createLucideIcon("tv", [["path", {
 	d: "m17 2-5 5-5-5",
 	key: "16satq"
@@ -12409,6 +12441,17 @@ var LEAGUES = [
 		sport: "football",
 		league: "college-football",
 		endpoint: "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard",
+		defaultQuery: "groups=80&limit=200",
+		defaultStreams: [STREAM_SERVICES.espnPlus, STREAM_SERVICES.youtubeTv]
+	},
+	{
+		id: "ncaaf_fcs",
+		category: "College Sports (NCAA)",
+		name: "NCAA FCS Football",
+		sport: "football",
+		league: "college-football",
+		endpoint: "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard",
+		defaultQuery: "groups=81&limit=200",
 		defaultStreams: [STREAM_SERVICES.espnPlus, STREAM_SERVICES.youtubeTv]
 	},
 	{
@@ -12538,6 +12581,42 @@ var LEAGUES = [
 		league: "eng.w.1",
 		endpoint: "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.w.1/scoreboard",
 		defaultStreams: [STREAM_SERVICES.espnPlus, STREAM_SERVICES.paramountPlus]
+	},
+	{
+		id: "laliga",
+		category: "International & European Soccer",
+		name: "La Liga",
+		sport: "soccer",
+		league: "esp.1",
+		endpoint: "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard",
+		defaultStreams: [STREAM_SERVICES.espnPlus, STREAM_SERVICES.youtubeTv]
+	},
+	{
+		id: "bundesliga",
+		category: "International & European Soccer",
+		name: "Bundesliga",
+		sport: "soccer",
+		league: "ger.1",
+		endpoint: "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard",
+		defaultStreams: [STREAM_SERVICES.espnPlus, STREAM_SERVICES.youtubeTv]
+	},
+	{
+		id: "serie_a",
+		category: "International & European Soccer",
+		name: "Serie A",
+		sport: "soccer",
+		league: "ita.1",
+		endpoint: "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard",
+		defaultStreams: [STREAM_SERVICES.paramountPlus]
+	},
+	{
+		id: "ligue_1",
+		category: "International & European Soccer",
+		name: "Ligue 1",
+		sport: "soccer",
+		league: "fra.1",
+		endpoint: "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard",
+		defaultStreams: [STREAM_SERVICES.youtubeTv, STREAM_SERVICES.primeVideo]
 	},
 	{
 		id: "ucl",
@@ -13179,6 +13258,7 @@ var LEAGUE_SHORT = {
 	nfl: "NFL",
 	nba: "NBA",
 	ncaaf: "NCAAF",
+	ncaaf_fcs: "FCS",
 	ncaam_basketball: "NCAAM",
 	ncaaw_basketball: "NCAAW",
 	ncaam_soccer: "NCAA M",
@@ -13193,6 +13273,10 @@ var LEAGUE_SHORT = {
 	copa_america_femenina: "CAF",
 	epl: "EPL",
 	wsl: "WSL",
+	laliga: "LAL",
+	bundesliga: "BUN",
+	serie_a: "SER",
+	ligue_1: "L1",
 	ucl: "UCL",
 	nations_league: "UNL",
 	uefa_w_nations: "UWNL"
@@ -25189,6 +25273,1053 @@ function GameListRow({ game, isStarred, onToggleStar, onLaunchPip, onOpenDetail,
 				]
 			})
 		]
+	});
+}
+// src/utils/standings.ts
+var STANDINGS_LEAGUE_IDS = /* @__PURE__ */ new Set([
+	"nfl",
+	"nba",
+	"mls",
+	"nwsl",
+	"ncaaf",
+	"ncaaf_fcs",
+	"ncaam_basketball",
+	"ncaaw_basketball",
+	"ncaam_soccer",
+	"ncaaw_soccer",
+	"epl",
+	"wsl",
+	"laliga",
+	"bundesliga",
+	"serie_a",
+	"ligue_1"
+]);
+function supportsStandings(leagueId) {
+	return STANDINGS_LEAGUE_IDS.has(leagueId);
+}
+var SITE_STANDINGS_ENDPOINTS = {
+	nfl: {
+		url: "https://site.api.espn.com/apis/v2/sports/football/nfl/standings?level=3",
+		kind: "nfl",
+		fallbackTitle: "NFL Standings"
+	},
+	nba: {
+		url: "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?level=3",
+		kind: "nba",
+		fallbackTitle: "NBA Standings"
+	},
+	ncaaf: {
+		url: "https://site.api.espn.com/apis/v2/sports/football/college-football/standings?group=80&level=3",
+		kind: "ncaa_football",
+		fallbackTitle: "NCAA FBS Football Standings"
+	},
+	ncaaf_fcs: {
+		url: "https://site.api.espn.com/apis/v2/sports/football/college-football/standings?group=81&level=3",
+		kind: "ncaa_football",
+		fallbackTitle: "NCAA FCS Football Standings"
+	},
+	ncaam_basketball: {
+		url: "https://site.api.espn.com/apis/v2/sports/basketball/mens-college-basketball/standings?group=50&level=2",
+		kind: "ncaa_basketball",
+		fallbackTitle: "NCAA D1 Men's Basketball Standings"
+	},
+	ncaaw_basketball: {
+		url: "https://site.api.espn.com/apis/v2/sports/basketball/womens-college-basketball/standings?group=50&level=2",
+		kind: "ncaa_basketball",
+		fallbackTitle: "NCAA D1 Women's Basketball Standings"
+	},
+	mls: {
+		url: "https://site.api.espn.com/apis/v2/sports/soccer/usa.1/standings",
+		kind: "soccer",
+		fallbackTitle: "MLS Standings"
+	},
+	nwsl: {
+		url: "https://site.api.espn.com/apis/v2/sports/soccer/usa.nwsl/standings",
+		kind: "soccer",
+		fallbackTitle: "NWSL Standings"
+	},
+	epl: {
+		url: "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings",
+		kind: "soccer",
+		fallbackTitle: "Premier League Standings"
+	},
+	wsl: {
+		url: "https://site.api.espn.com/apis/v2/sports/soccer/eng.w.1/standings",
+		kind: "soccer",
+		fallbackTitle: "Women's Super League Standings"
+	},
+	laliga: {
+		url: "https://site.api.espn.com/apis/v2/sports/soccer/esp.1/standings",
+		kind: "soccer",
+		fallbackTitle: "La Liga Standings"
+	},
+	bundesliga: {
+		url: "https://site.api.espn.com/apis/v2/sports/soccer/ger.1/standings",
+		kind: "soccer",
+		fallbackTitle: "Bundesliga Standings"
+	},
+	serie_a: {
+		url: "https://site.api.espn.com/apis/v2/sports/soccer/ita.1/standings",
+		kind: "soccer",
+		fallbackTitle: "Serie A Standings"
+	},
+	ligue_1: {
+		url: "https://site.api.espn.com/apis/v2/sports/soccer/fra.1/standings",
+		kind: "soccer",
+		fallbackTitle: "Ligue 1 Standings"
+	}
+};
+var NCAA_SOCCER_CORE = {
+	ncaam_soccer: {
+		slug: "usa.ncaa.m.1",
+		title: "NCAA D1 Men's Soccer Standings"
+	},
+	ncaaw_soccer: {
+		slug: "usa.ncaa.w.1",
+		title: "NCAA D1 Women's Soccer Standings"
+	}
+};
+var CACHE_TTL_MS = 3e5;
+var standingsCache = /* @__PURE__ */ new Map();
+var inflightRequests = /* @__PURE__ */ new Map();
+var lazyConferenceCache = /* @__PURE__ */ new Map();
+async function runWithLimit(tasks, limit) {
+	const results = new Array(tasks.length);
+	let idx = 0;
+	const worker = async () => {
+		while (idx < tasks.length) {
+			const current = idx;
+			idx += 1;
+			results[current] = await tasks[current]();
+		}
+	};
+	await Promise.all(Array.from({ length: Math.min(limit, tasks.length) }, () => worker()));
+	return results;
+}
+function toHttps(url) {
+	return url.startsWith("http://") ? `https://${url.slice(7)}` : url;
+}
+function parseEntries(entries, leagueId, kind) {
+	const mapped = entries.map((entry, idx) => {
+		const team = entry?.team || {};
+		const statsList = Array.isArray(entry?.stats) ? entry.stats : [];
+		const byName = /* @__PURE__ */ new Map();
+		for (const st of statsList) if (st?.name && !byName.has(st.name)) byName.set(st.name, st);
+		const display = (name, fallback = "-") => {
+			const s = byName.get(name);
+			if (!s) return fallback;
+			if (s.displayValue !== void 0 && s.displayValue !== null && s.displayValue !== "") return String(s.displayValue);
+			if (s.value !== void 0 && s.value !== null && s.value !== "") return String(s.value);
+			return fallback;
+		};
+		const numeric = (name) => {
+			const s = byName.get(name);
+			if (!s) return NaN;
+			const n = Number(s.value ?? s.displayValue);
+			return Number.isFinite(n) ? n : NaN;
+		};
+		const fullName = team.displayName || team.name || "TBD";
+		const shortName = team.shortDisplayName || team.abbreviation || fullName;
+		const abbr = team.abbreviation || shortName.slice(0, 3).toUpperCase();
+		const logo = typeof team.logos?.[0]?.href === "string" ? team.logos[0].href : typeof team.logo === "string" ? team.logo : "";
+		const diffNumRaw = numeric("pointDifferential");
+		const diffNum = Number.isFinite(diffNumRaw) ? diffNumRaw : 0;
+		const rawDiffStr = display("pointDifferential", "0");
+		const diff = diffNum > 0 && !rawDiffStr.startsWith("+") ? `+${rawDiffStr}` : rawDiffStr;
+		const overallStr = display("overall", "");
+		let winsStr = display("wins", "0");
+		let lossesStr = display("losses", "");
+		if (!lossesStr && overallStr.includes("-")) {
+			const parts = overallStr.split("-");
+			if (parts.length >= 2) {
+				winsStr = winsStr || parts[0];
+				lossesStr = parts[1];
+			}
+		}
+		if (!lossesStr) lossesStr = "0";
+		const confRecord = display("vs. Conf.", "-");
+		const overallRecord = overallStr || `${winsStr}-${lossesStr}`;
+		const rawSeed = numeric("playoffSeed");
+		const sortRank = kind === "soccer" ? numeric("rank") : Number.isFinite(rawSeed) && rawSeed > 0 ? rawSeed : NaN;
+		const sortConfWinPct = numeric("leagueWinPercent");
+		const sortWinPct = numeric("winPercent");
+		const sortWins = Number.isFinite(numeric("wins")) ? numeric("wins") : Number(winsStr) || 0;
+		const sortPts = numeric("points");
+		return {
+			row: {
+				teamId: String(team.id || fullName),
+				teamKey: `${leagueId}:${fullName}`,
+				name: fullName,
+				shortName,
+				abbr,
+				logo,
+				rank: Number.isFinite(sortRank) ? sortRank : idx + 1,
+				clincher: display("clincher", "") || void 0,
+				gamesPlayed: display("gamesPlayed", "-"),
+				wins: winsStr,
+				losses: lossesStr,
+				ties: display("ties", "0"),
+				overallRecord,
+				confRecord,
+				winPct: display("winPercent", "-"),
+				gamesBehind: display("gamesBehind", "-"),
+				points: display("points", "0"),
+				pointsFor: display("pointsFor", "0"),
+				pointsAgainst: display("pointsAgainst", "0"),
+				diff,
+				diffNum,
+				streak: display("streak", "-"),
+				lastTen: display("Last Ten Games", "-")
+			},
+			sortRank,
+			sortConfWinPct,
+			sortWinPct,
+			sortWins,
+			sortPts,
+			diffNum
+		};
+	});
+	mapped.sort((a, b) => {
+		const aHasRank = Number.isFinite(a.sortRank);
+		const bHasRank = Number.isFinite(b.sortRank);
+		if (aHasRank && bHasRank && a.sortRank !== b.sortRank) return a.sortRank - b.sortRank;
+		if (kind === "soccer") {
+			if (Number.isFinite(a.sortPts) && Number.isFinite(b.sortPts) && a.sortPts !== b.sortPts) return b.sortPts - a.sortPts;
+			if (a.diffNum !== b.diffNum) return b.diffNum - a.diffNum;
+			return b.sortWins - a.sortWins;
+		}
+		if (kind === "ncaa_football" || kind === "ncaa_basketball") {
+			if (Number.isFinite(a.sortConfWinPct) && Number.isFinite(b.sortConfWinPct) && a.sortConfWinPct !== b.sortConfWinPct) return b.sortConfWinPct - a.sortConfWinPct;
+		}
+		if (Number.isFinite(a.sortWinPct) && Number.isFinite(b.sortWinPct) && a.sortWinPct !== b.sortWinPct) return b.sortWinPct - a.sortWinPct;
+		if (a.sortWins !== b.sortWins) return b.sortWins - a.sortWins;
+		return b.diffNum - a.diffNum;
+	});
+	return mapped.map((item, idx) => ({
+		...item.row,
+		rank: kind === "soccer" && Number.isFinite(item.sortRank) && item.sortRank > 0 ? item.sortRank : idx + 1
+	}));
+}
+async function fetchNcaaSoccerLeagueShell(leagueId, slug, title) {
+	let seasonYear = (/* @__PURE__ */ new Date()).getFullYear();
+	try {
+		const leagueMetaRes = await fetch(`https://sports.core.api.espn.com/v2/sports/soccer/leagues/${slug}`);
+		if (leagueMetaRes.ok) {
+			const meta = await leagueMetaRes.json();
+			if (Number.isFinite(Number(meta?.season?.year))) seasonYear = Number(meta.season.year);
+		}
+	} catch {}
+	const groupsRes = await fetch(`https://sports.core.api.espn.com/v2/sports/soccer/leagues/${slug}/seasons/${seasonYear}/types/1/groups?limit=60`);
+	if (!groupsRes.ok) throw new Error(`HTTP ${groupsRes.status}`);
+	const groupsData = await groupsRes.json();
+	const resolvedGroups = (await runWithLimit((Array.isArray(groupsData?.items) ? groupsData.items : []).map((item) => typeof item?.$ref === "string" ? toHttps(item.$ref) : "").filter((ref) => Boolean(ref) && !/\/groups\/0(\?|$)/.test(ref)).map((ref) => async () => {
+		try {
+			const res = await fetch(ref);
+			if (!res.ok) return null;
+			const g = await res.json();
+			if (!g?.id || !g?.name) return null;
+			const groupId = String(g.id);
+			return {
+				id: groupId,
+				name: String(g.name),
+				divisions: [],
+				rows: [],
+				lazyLoaded: false,
+				coreTeamsUrl: `https://sports.core.api.espn.com/v2/sports/soccer/leagues/${slug}/seasons/${seasonYear}/types/1/groups/${encodeURIComponent(groupId)}/teams`,
+				coreSeasonYear: seasonYear,
+				coreSlug: slug
+			};
+		} catch {
+			return null;
+		}
+	}), 10)).filter((g) => g !== null);
+	resolvedGroups.sort((a, b) => a.name.localeCompare(b.name));
+	return {
+		leagueId,
+		title,
+		seasonDisplay: String(seasonYear),
+		kind: "soccer",
+		hasDivisions: false,
+		isLazyConferences: true,
+		conferences: resolvedGroups
+	};
+}
+async function fetchLazyConferenceRows(leagueId, conference, forceRefresh = false) {
+	if (!conference.coreTeamsUrl || !conference.coreSlug || !conference.coreSeasonYear) return conference.rows;
+	const cacheKey = `${leagueId}:${conference.id}`;
+	if (!forceRefresh) {
+		const cached = lazyConferenceCache.get(cacheKey);
+		if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) return cached.rows;
+	}
+	const teamsUrl = conference.coreTeamsUrl.includes("?") ? `${conference.coreTeamsUrl}&limit=50` : `${conference.coreTeamsUrl}?limit=50`;
+	const teamsRes = await fetch(teamsUrl);
+	if (!teamsRes.ok) throw new Error(`HTTP ${teamsRes.status}`);
+	const teamsData = await teamsRes.json();
+	const rows = parseEntries((await runWithLimit((Array.isArray(teamsData?.items) ? teamsData.items : []).map((item) => typeof item?.$ref === "string" ? toHttps(item.$ref) : "").filter(Boolean).map((teamRef) => async () => {
+		try {
+			const tRes = await fetch(teamRef);
+			if (!tRes.ok) return null;
+			const team = await tRes.json();
+			const teamId = String(team?.id || "");
+			if (!teamId) return null;
+			const recRes = await fetch(`https://sports.core.api.espn.com/v2/sports/soccer/leagues/${conference.coreSlug}/seasons/${conference.coreSeasonYear}/types/1/teams/${teamId}/record`);
+			if (!recRes.ok) return null;
+			const recData = await recRes.json();
+			const overallItem = (Array.isArray(recData?.items) ? recData.items : []).find((i) => i?.name === "overall") || recData?.items?.[0];
+			if (!overallItem || !Array.isArray(overallItem.stats)) return null;
+			return {
+				team,
+				stats: overallItem.stats
+			};
+		} catch {
+			return null;
+		}
+	}), 8)).filter((item) => item !== null), leagueId, "soccer");
+	lazyConferenceCache.set(cacheKey, {
+		timestamp: Date.now(),
+		rows
+	});
+	return rows;
+}
+function standingsRowToTeamData(row, leagueId) {
+	const isSoccer = leagueId === "mls" || leagueId === "nwsl" || leagueId === "epl" || leagueId === "wsl" || leagueId === "laliga" || leagueId === "bundesliga" || leagueId === "serie_a" || leagueId === "ligue_1" || leagueId === "ncaam_soccer" || leagueId === "ncaaw_soccer";
+	return {
+		id: row.teamId,
+		key: row.teamKey,
+		name: row.name,
+		shortName: row.shortName,
+		abbr: row.abbr,
+		logo: row.logo,
+		color: "",
+		score: "-",
+		record: isSoccer ? `${row.wins}-${row.losses}-${row.ties}` : row.overallRecord || `${row.wins}-${row.losses}`,
+		winner: false,
+		linescores: []
+	};
+}
+async function fetchLeagueStandings(leagueId, forceRefresh = false) {
+	if (!forceRefresh) {
+		const cached = standingsCache.get(leagueId);
+		if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) return cached.data;
+		const existing = inflightRequests.get(leagueId);
+		if (existing) return existing;
+	}
+	const ncaaSoccerConfig = NCAA_SOCCER_CORE[leagueId];
+	const siteConfig = SITE_STANDINGS_ENDPOINTS[leagueId];
+	const promise = (async () => {
+		if (ncaaSoccerConfig) {
+			const result = await fetchNcaaSoccerLeagueShell(leagueId, ncaaSoccerConfig.slug, ncaaSoccerConfig.title);
+			standingsCache.set(leagueId, {
+				timestamp: Date.now(),
+				data: result
+			});
+			return result;
+		}
+		if (!siteConfig) throw new Error(`Standings unsupported for ${leagueId}`);
+		const res = await fetch(siteConfig.url);
+		if (!res.ok) throw new Error(`HTTP ${res.status}`);
+		const data = await res.json();
+		const children = Array.isArray(data?.children) ? data.children : [];
+		const conferences = [];
+		let hasDivisions = false;
+		let seasonDisplay = "";
+		for (const child of children) {
+			const subChildren = Array.isArray(child?.children) ? child.children : [];
+			if (subChildren.length > 0) {
+				hasDivisions = true;
+				const divisions = subChildren.map((div) => {
+					if (!seasonDisplay && div?.standings?.seasonDisplayName) seasonDisplay = String(div.standings.seasonDisplayName);
+					const entries = Array.isArray(div?.standings?.entries) ? div.standings.entries : [];
+					return {
+						id: String(div.id || div.name || Math.random()),
+						name: div.name || div.shortName || "Division",
+						rows: parseEntries(entries, leagueId, siteConfig.kind)
+					};
+				}).filter((d) => d.rows.length > 0);
+				if (divisions.length > 0) conferences.push({
+					id: String(child.id || child.name || Math.random()),
+					name: child.name || child.shortName || "Conference",
+					divisions,
+					rows: []
+				});
+			} else {
+				if (!seasonDisplay && child?.standings?.seasonDisplayName) seasonDisplay = String(child.standings.seasonDisplayName);
+				const rows = parseEntries(Array.isArray(child?.standings?.entries) ? child.standings.entries : [], leagueId, siteConfig.kind);
+				if (rows.length > 0) conferences.push({
+					id: String(child.id || child.name || Math.random()),
+					name: child.name || child.shortName || siteConfig.fallbackTitle,
+					divisions: [],
+					rows
+				});
+			}
+		}
+		if (conferences.length === 0 && Array.isArray(data?.standings?.entries)) {
+			const rows = parseEntries(data.standings.entries, leagueId, siteConfig.kind);
+			if (rows.length > 0) conferences.push({
+				id: `${leagueId}-overall`,
+				name: data?.standings?.name || siteConfig.fallbackTitle,
+				divisions: [],
+				rows
+			});
+		}
+		const result = {
+			leagueId,
+			title: data?.name || siteConfig.fallbackTitle,
+			seasonDisplay,
+			kind: siteConfig.kind,
+			hasDivisions,
+			conferences
+		};
+		standingsCache.set(leagueId, {
+			timestamp: Date.now(),
+			data: result
+		});
+		return result;
+	})();
+	inflightRequests.set(leagueId, promise);
+	try {
+		return await promise;
+	} finally {
+		inflightRequests.delete(leagueId);
+	}
+}
+// src/components/LeagueStandings.tsx
+var PREFERRED_NCAA_CONFERENCES = [
+	"Big Ten Conference",
+	"Southeastern Conference",
+	"Atlantic Coast Conference",
+	"Big 12 Conference",
+	"Big Sky Conference"
+];
+function getDiffClass(diffNum) {
+	if (diffNum > 0) return "text-emerald-600 dark:text-emerald-400";
+	if (diffNum < 0) return "text-rose-600 dark:text-rose-400";
+	return "text-slate-500 dark:text-slate-400";
+}
+function getStreakClass(streak) {
+	if (streak.startsWith("W")) return "text-emerald-600 dark:text-emerald-400 font-semibold";
+	if (streak.startsWith("L")) return "text-rose-600 dark:text-rose-400 font-semibold";
+	return "text-slate-500 dark:text-slate-400";
+}
+function StandingsTable({ title, rows, kind, leagueId, showGoalsForAgainst, isStarred, onToggleStar }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "px-3.5 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/90 flex items-center justify-between gap-2",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
+				className: "font-display text-xs font-bold tracking-tight text-slate-800 dark:text-slate-100 truncate",
+				children: title
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+				className: "font-mono text-[11px] tabular-nums text-slate-400 dark:text-slate-500 shrink-0",
+				children: [
+					rows.length,
+					" ",
+					rows.length === 1 ? "team" : "teams"
+				]
+			})]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "overflow-x-auto",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+				className: "w-full text-xs border-collapse",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+					className: "border-b border-slate-100 dark:border-slate-800/80 text-[11px] font-semibold text-slate-500 dark:text-slate-400",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+							className: "py-2 pl-3 pr-1.5 text-left w-7 font-mono",
+							children: "#"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+							className: "py-2 px-1.5 text-left",
+							children: kind === "soccer" ? "Club" : "Team"
+						}),
+						kind === "nfl" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono",
+								children: "W"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono",
+								children: "L"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono",
+								children: "T"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono",
+								children: "PCT"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono",
+								children: "DIFF"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 pl-1.5 pr-3 text-right font-mono",
+								children: "STRK"
+							})
+						] }),
+						kind === "nba" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono",
+								children: "W"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono",
+								children: "L"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono",
+								children: "PCT"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono",
+								children: "GB"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono hidden sm:table-cell",
+								children: "L10"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 pl-1.5 pr-3 text-right font-mono",
+								children: "STRK"
+							})
+						] }),
+						kind === "ncaa_football" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono",
+								children: "CONF"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono",
+								children: "OVR"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono hidden sm:table-cell",
+								children: "PF"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono hidden sm:table-cell",
+								children: "PA"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono",
+								children: "DIFF"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 pl-1.5 pr-3 text-right font-mono",
+								children: "STRK"
+							})
+						] }),
+						kind === "ncaa_basketball" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono",
+								children: "CONF"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono",
+								children: "OVR"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono",
+								children: "PCT"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono",
+								children: "DIFF"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 pl-1.5 pr-3 text-right font-mono",
+								children: "STRK"
+							})
+						] }),
+						kind === "soccer" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono",
+								children: "GP"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono",
+								children: "W"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono",
+								children: "D"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono",
+								children: "L"
+							}),
+							showGoalsForAgainst && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono hidden sm:table-cell",
+								children: "GF"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono hidden sm:table-cell",
+								children: "GA"
+							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 px-1.5 text-right font-mono",
+								children: "GD"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "py-2 pl-1.5 pr-3 text-right font-mono text-slate-900 dark:text-slate-100",
+								children: "PTS"
+							})
+						] })
+					]
+				}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
+					className: "divide-y divide-slate-100 dark:divide-slate-800/70",
+					children: rows.map((row) => {
+						const starred = isStarred(row.teamKey);
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+							className: starred ? "bg-amber-500/8 dark:bg-amber-500/10" : "hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-2 pl-3 pr-1.5 font-mono text-[11px] tabular-nums text-slate-400 dark:text-slate-500",
+									children: row.rank
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "py-2 px-1.5",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2 min-w-0",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => onToggleStar(standingsRowToTeamData(row, leagueId), leagueId),
+												"aria-label": starred ? `Unstar ${row.name}` : `Star ${row.name}`,
+												className: "p-0.5 text-slate-300 dark:text-slate-600 hover:text-amber-500 transition-colors shrink-0",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `w-3 h-3 ${starred ? "text-amber-500 fill-amber-500" : ""}` })
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TeamLogo, {
+												src: row.logo,
+												abbr: row.abbr,
+												name: row.name,
+												size: "sm"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												title: row.name,
+												className: `font-semibold truncate max-w-[135px] sm:max-w-[180px] ${starred ? "text-amber-700 dark:text-amber-400" : "text-slate-900 dark:text-slate-100"}`,
+												children: row.shortName
+											})
+										]
+									})
+								}),
+								kind === "nfl" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-2 px-1.5 text-right font-mono tabular-nums font-semibold text-slate-900 dark:text-white",
+										children: row.wins
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-2 px-1.5 text-right font-mono tabular-nums text-slate-700 dark:text-slate-300",
+										children: row.losses
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-2 px-1.5 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400",
+										children: row.ties
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-2 px-1.5 text-right font-mono tabular-nums text-slate-600 dark:text-slate-300",
+										children: row.winPct
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: `py-2 px-1.5 text-right font-mono tabular-nums ${getDiffClass(row.diffNum)}`,
+										children: row.diff
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: `py-2 pl-1.5 pr-3 text-right font-mono tabular-nums ${getStreakClass(row.streak)}`,
+										children: row.streak
+									})
+								] }),
+								kind === "nba" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-2 px-1.5 text-right font-mono tabular-nums font-semibold text-slate-900 dark:text-white",
+										children: row.wins
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-2 px-1.5 text-right font-mono tabular-nums text-slate-700 dark:text-slate-300",
+										children: row.losses
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-2 px-1.5 text-right font-mono tabular-nums text-slate-600 dark:text-slate-300",
+										children: row.winPct
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-2 px-1.5 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400",
+										children: row.gamesBehind
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-2 px-1.5 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400 hidden sm:table-cell",
+										children: row.lastTen
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: `py-2 pl-1.5 pr-3 text-right font-mono tabular-nums ${getStreakClass(row.streak)}`,
+										children: row.streak
+									})
+								] }),
+								kind === "ncaa_football" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-2 px-1.5 text-right font-mono tabular-nums font-semibold text-slate-900 dark:text-white",
+										children: row.confRecord
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-2 px-1.5 text-right font-mono tabular-nums text-slate-700 dark:text-slate-300",
+										children: row.overallRecord
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-2 px-1.5 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400 hidden sm:table-cell",
+										children: row.pointsFor
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-2 px-1.5 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400 hidden sm:table-cell",
+										children: row.pointsAgainst
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: `py-2 px-1.5 text-right font-mono tabular-nums ${getDiffClass(row.diffNum)}`,
+										children: row.diff
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: `py-2 pl-1.5 pr-3 text-right font-mono tabular-nums ${getStreakClass(row.streak)}`,
+										children: row.streak
+									})
+								] }),
+								kind === "ncaa_basketball" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-2 px-1.5 text-right font-mono tabular-nums font-semibold text-slate-900 dark:text-white",
+										children: row.confRecord
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-2 px-1.5 text-right font-mono tabular-nums text-slate-700 dark:text-slate-300",
+										children: row.overallRecord
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-2 px-1.5 text-right font-mono tabular-nums text-slate-600 dark:text-slate-300",
+										children: row.winPct
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: `py-2 px-1.5 text-right font-mono tabular-nums ${getDiffClass(row.diffNum)}`,
+										children: row.diff
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: `py-2 pl-1.5 pr-3 text-right font-mono tabular-nums ${getStreakClass(row.streak)}`,
+										children: row.streak
+									})
+								] }),
+								kind === "soccer" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-2 px-1.5 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400",
+										children: row.gamesPlayed
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-2 px-1.5 text-right font-mono tabular-nums text-slate-800 dark:text-slate-200",
+										children: row.wins
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-2 px-1.5 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400",
+										children: row.ties
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-2 px-1.5 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400",
+										children: row.losses
+									}),
+									showGoalsForAgainst && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-2 px-1.5 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400 hidden sm:table-cell",
+										children: row.pointsFor
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-2 px-1.5 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400 hidden sm:table-cell",
+										children: row.pointsAgainst
+									})] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: `py-2 px-1.5 text-right font-mono tabular-nums ${getDiffClass(row.diffNum)}`,
+										children: row.diff
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "py-2 pl-1.5 pr-3 text-right font-mono tabular-nums font-bold text-slate-900 dark:text-white",
+										children: row.points
+									})
+								] })
+							]
+						}, row.teamKey);
+					})
+				})]
+			})
+		})]
+	});
+}
+function LeagueStandings({ leagueId, leagueName, isStarred, onToggleStar }) {
+	const [data, setData] = (0, import_react.useState)(null);
+	const [isLoading, setIsLoading] = (0, import_react.useState)(true);
+	const [hasError, setHasError] = (0, import_react.useState)(false);
+	const [isCollapsed, setIsCollapsed] = (0, import_react.useState)(false);
+	const [selectedConferenceId, setSelectedConferenceId] = (0, import_react.useState)("ALL");
+	const [lazyRowsByConfId, setLazyRowsByConfId] = (0, import_react.useState)({});
+	const [lazyLoadingId, setLazyLoadingId] = (0, import_react.useState)(null);
+	const [lazyError, setLazyError] = (0, import_react.useState)(false);
+	const pickDefaultConference = (0, import_react.useCallback)((result) => {
+		if (result.conferences.length <= 2) return "ALL";
+		const starredConf = result.conferences.find((conf) => {
+			const directHit = conf.rows.some((r) => isStarred(r.teamKey));
+			const divHit = conf.divisions.some((d) => d.rows.some((r) => isStarred(r.teamKey)));
+			return directHit || divHit;
+		});
+		if (starredConf) return starredConf.id;
+		if (result.isLazyConferences || result.conferences.length > 15) {
+			for (const pref of PREFERRED_NCAA_CONFERENCES) {
+				const match = result.conferences.find((c) => c.name.toLowerCase() === pref.toLowerCase());
+				if (match) return match.id;
+			}
+			return result.conferences[0]?.id || "ALL";
+		}
+		return "ALL";
+	}, [isStarred]);
+	const load = (0, import_react.useCallback)(async (force = false) => {
+		setIsLoading(true);
+		setHasError(false);
+		try {
+			const result = await fetchLeagueStandings(leagueId, force);
+			setData(result);
+			setSelectedConferenceId((prev) => {
+				if (prev !== "ALL" && result.conferences.some((c) => c.id === prev)) return prev;
+				return pickDefaultConference(result);
+			});
+		} catch {
+			setHasError(true);
+		} finally {
+			setIsLoading(false);
+		}
+	}, [leagueId, pickDefaultConference]);
+	(0, import_react.useEffect)(() => {
+		let active = true;
+		setIsLoading(true);
+		setHasError(false);
+		setLazyRowsByConfId({});
+		setLazyError(false);
+		fetchLeagueStandings(leagueId).then((result) => {
+			if (!active) return;
+			setData(result);
+			setSelectedConferenceId(pickDefaultConference(result));
+			setIsLoading(false);
+		}).catch(() => {
+			if (!active) return;
+			setHasError(true);
+			setIsLoading(false);
+		});
+		return () => {
+			active = false;
+		};
+	}, [leagueId]);
+	const activeConference = (0, import_react.useMemo)(() => {
+		if (!data || selectedConferenceId === "ALL") return void 0;
+		return data.conferences.find((c) => c.id === selectedConferenceId);
+	}, [data, selectedConferenceId]);
+	(0, import_react.useEffect)(() => {
+		if (!data?.isLazyConferences || !activeConference) return;
+		if (lazyRowsByConfId[activeConference.id]) return;
+		let active = true;
+		setLazyLoadingId(activeConference.id);
+		setLazyError(false);
+		fetchLazyConferenceRows(leagueId, activeConference).then((rows) => {
+			if (!active) return;
+			setLazyRowsByConfId((prev) => ({
+				...prev,
+				[activeConference.id]: rows
+			}));
+			setLazyLoadingId(null);
+		}).catch(() => {
+			if (!active) return;
+			setLazyError(true);
+			setLazyLoadingId(null);
+		});
+		return () => {
+			active = false;
+		};
+	}, [
+		activeConference,
+		data?.isLazyConferences,
+		lazyRowsByConfId,
+		leagueId
+	]);
+	const handleRefresh = (0, import_react.useCallback)(() => {
+		if (data?.isLazyConferences && activeConference) {
+			setLazyLoadingId(activeConference.id);
+			setLazyError(false);
+			fetchLazyConferenceRows(leagueId, activeConference, true).then((rows) => {
+				setLazyRowsByConfId((prev) => ({
+					...prev,
+					[activeConference.id]: rows
+				}));
+				setLazyLoadingId(null);
+			}).catch(() => {
+				setLazyError(true);
+				setLazyLoadingId(null);
+			});
+			return;
+		}
+		load(true);
+	}, [
+		activeConference,
+		data?.isLazyConferences,
+		leagueId,
+		load
+	]);
+	const visibleConferences = (0, import_react.useMemo)(() => {
+		if (!data) return [];
+		if (selectedConferenceId === "ALL") return data.conferences;
+		return data.conferences.filter((c) => c.id === selectedConferenceId);
+	}, [data, selectedConferenceId]);
+	const showConferencePicker = Boolean(data && data.conferences.length > 2);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "pt-2 space-y-3",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "flex flex-wrap items-center justify-between gap-2.5 px-0.5",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				type: "button",
+				onClick: () => setIsCollapsed((c) => !c),
+				"aria-expanded": !isCollapsed,
+				className: "inline-flex items-center gap-2 text-left group",
+				children: [
+					isCollapsed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200 transition-colors" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200 transition-colors" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "font-display text-sm font-bold tracking-tight text-slate-800 dark:text-slate-100",
+						children: [leagueName, " Standings"]
+					}),
+					data?.seasonDisplay && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "text-xs font-mono tabular-nums text-slate-400 dark:text-slate-500",
+						children: ["· ", data.seasonDisplay]
+					})
+				]
+			}), !isCollapsed && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex items-center gap-2.5 flex-wrap",
+				children: [showConferencePicker && data && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+					value: selectedConferenceId,
+					onChange: (e) => setSelectedConferenceId(e.target.value),
+					"aria-label": `Select ${leagueName} conference`,
+					className: "px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/35 focus:border-emerald-500 max-w-[240px]",
+					children: [!data.isLazyConferences && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+						value: "ALL",
+						children: [
+							"All Conferences (",
+							data.conferences.length,
+							")"
+						]
+					}), data.conferences.map((conf) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+						value: conf.id,
+						children: conf.name
+					}, conf.id))]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: handleRefresh,
+					disabled: isLoading || Boolean(lazyLoadingId),
+					"aria-label": `Refresh ${leagueName} standings`,
+					className: "inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors disabled:opacity-50",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3 h-3 ${isLoading || lazyLoadingId ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "hidden sm:inline",
+						children: "Refresh"
+					})]
+				})]
+			})]
+		}), !isCollapsed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: isLoading && !data ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "grid grid-cols-1 lg:grid-cols-2 gap-4",
+			children: Array.from({ length: leagueId === "nfl" || leagueId === "nba" || leagueId === "mls" ? 2 : 1 }).map((_, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "h-52 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3 animate-pulse",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-3.5 w-36 bg-slate-200 dark:bg-slate-800 rounded" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-3 w-full bg-slate-100 dark:bg-slate-800/70 rounded" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-3 w-full bg-slate-100 dark:bg-slate-800/70 rounded" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-3 w-5/6 bg-slate-100 dark:bg-slate-800/70 rounded" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-3 w-4/5 bg-slate-100 dark:bg-slate-800/70 rounded" })
+				]
+			}, idx))
+		}) : hasError && !data ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+				"Unable to load ",
+				leagueName,
+				" standings from ESPN."
+			] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				type: "button",
+				onClick: () => load(true),
+				className: "inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400 hover:underline shrink-0",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-3 h-3" }), "Retry"]
+			})]
+		}) : data && data.isLazyConferences && activeConference ? lazyLoadingId === activeConference.id ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "h-52 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3 animate-pulse",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-3.5 w-44 bg-slate-200 dark:bg-slate-800 rounded" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-3 w-full bg-slate-100 dark:bg-slate-800/70 rounded" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-3 w-full bg-slate-100 dark:bg-slate-800/70 rounded" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-3 w-5/6 bg-slate-100 dark:bg-slate-800/70 rounded" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-3 w-4/5 bg-slate-100 dark:bg-slate-800/70 rounded" })
+			]
+		}) : lazyError ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+				"Unable to load ",
+				activeConference.name,
+				" standings."
+			] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				type: "button",
+				onClick: handleRefresh,
+				className: "inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400 hover:underline shrink-0",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-3 h-3" }), "Retry"]
+			})]
+		}) : (lazyRowsByConfId[activeConference.id]?.length ?? 0) === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "px-4 py-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400",
+			children: [
+				"No ",
+				activeConference.name,
+				" standings available on ESPN for this season."
+			]
+		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StandingsTable, {
+			title: activeConference.name,
+			rows: lazyRowsByConfId[activeConference.id] || [],
+			kind: "soccer",
+			leagueId,
+			showGoalsForAgainst: true,
+			isStarred,
+			onToggleStar
+		}) : data && visibleConferences.length > 0 ? visibleConferences.some((c) => c.divisions.length > 0) ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "space-y-5",
+			children: [visibleConferences.some((c) => c.divisions.length === 0) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: visibleConferences.filter((c) => c.divisions.length === 0).length > 1 ? "grid grid-cols-1 xl:grid-cols-2 gap-4" : "grid grid-cols-1 gap-4",
+				children: visibleConferences.filter((c) => c.divisions.length === 0).map((conf) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StandingsTable, {
+					title: conf.name,
+					rows: conf.rows,
+					kind: data.kind,
+					leagueId,
+					showGoalsForAgainst: visibleConferences.length === 1,
+					isStarred,
+					onToggleStar
+				}, conf.id))
+			}), visibleConferences.filter((c) => c.divisions.length > 0).map((conf) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "space-y-2.5",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+					className: "text-xs font-semibold text-slate-500 dark:text-slate-400 px-0.5",
+					children: conf.name
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: leagueId === "nba" ? "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" : "grid grid-cols-1 lg:grid-cols-2 gap-4",
+					children: conf.divisions.map((div) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StandingsTable, {
+						title: div.name,
+						rows: div.rows,
+						kind: data.kind,
+						leagueId,
+						showGoalsForAgainst: false,
+						isStarred,
+						onToggleStar
+					}, div.id))
+				})]
+			}, conf.id))]
+		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: visibleConferences.length > 1 ? "grid grid-cols-1 xl:grid-cols-2 gap-4" : "grid grid-cols-1 gap-4",
+			children: visibleConferences.map((conf) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StandingsTable, {
+				title: conf.name,
+				rows: conf.rows,
+				kind: data.kind,
+				leagueId,
+				showGoalsForAgainst: visibleConferences.length === 1,
+				isStarred,
+				onToggleStar
+			}, conf.id))
+		}) : null })]
 	});
 }
 // node_modules/hls.js/dist/hls.mjs
@@ -57545,7 +58676,7 @@ function Sidebar({ isOpen, onClose, activeFilter, onSelectFilter, eventsByLeague
 		className: "fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-xs lg:hidden"
 	}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
 		"aria-label": "Scoreboard navigation",
-		className: `fixed inset-y-0 left-0 z-40 w-[268px] transform ${isOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0 lg:static lg:shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transition-transform duration-200 ease-out`,
+		className: `fixed inset-y-0 left-0 z-40 w-[268px] transform ${isOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0 lg:static lg:shrink-0 lg:h-full lg:overflow-hidden bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transition-transform duration-200 ease-out`,
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "h-16 px-5 flex items-center justify-between border-b border-slate-200 dark:border-slate-800 shrink-0",
@@ -57622,7 +58753,7 @@ function Sidebar({ isOpen, onClose, activeFilter, onSelectFilter, eventsByLeague
 				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex-1 overflow-y-auto p-3 space-y-4",
+				className: "flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 space-y-4",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "space-y-1",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -57861,7 +58992,7 @@ function foldIcsLine(line) {
 	return parts.join("\r\n");
 }
 function getDurationMinutes(leagueId) {
-	if (leagueId === "nfl" || leagueId === "ncaaf") return 195;
+	if (leagueId === "nfl" || leagueId === "ncaaf" || leagueId === "ncaaf_fcs") return 195;
 	if (leagueId === "nba" || leagueId === "ncaam_basketball" || leagueId === "ncaaw_basketball") return 150;
 	return 120;
 }
@@ -58380,8 +59511,12 @@ function App() {
 		setActiveFilter("ALL");
 		setSearchQuery("");
 	};
+	const mainScrollRef = (0, import_react.useRef)(null);
+	(0, import_react.useEffect)(() => {
+		mainScrollRef.current?.scrollTo({ top: 0 });
+	}, [activeFilter]);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "min-h-screen flex flex-col lg:flex-row bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100",
+		className: "min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
 				className: "lg:hidden sticky top-0 z-30 h-14 flex items-center justify-between px-4 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800",
@@ -58456,9 +59591,9 @@ function App() {
 				onOpenDriveBackup: () => setIsDriveModalOpen(true)
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
-				className: "flex-1 flex flex-col min-w-0",
+				className: "flex-1 flex flex-col min-w-0 lg:h-full lg:min-h-0 lg:overflow-hidden",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "lg:sticky lg:top-0 z-20 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3.5",
+					className: "shrink-0 z-20 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3.5",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -58607,146 +59742,174 @@ function App() {
 							]
 						})]
 					})
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6",
-					children: [layoutMode !== "calendar" && !isInitialLoading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FavoritesStrip, {
-						games: dailyStarredGames,
-						onSelectGame: setSelectedGame
-					}), layoutMode === "calendar" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CalendarView, {
-						scale: calendarScale,
-						onChangeScale: setCalendarScale,
-						anchorDate,
-						events: filteredCalendarEvents,
-						isLoading: isCalendarLoading,
-						isStarred: isTeamStarred,
-						onToggleStar: toggleFavoriteTeam,
-						onOpenDetail: setSelectedGame,
-						onLaunchPip: launchGameInPip,
-						onExportIcs: handleExportGameIcs,
-						onJumpToDay: handleJumpToDay,
-						onResetFilters: handleResetFilters,
-						hasActiveFilter: activeFilter !== "ALL" || Boolean(searchQuery.trim())
-					}) : isInitialLoading ? layoutMode === "grid" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4",
-						children: Array.from({ length: 6 }).map((_, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "h-44 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 animate-pulse flex flex-col justify-between",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex justify-between",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-3 w-20 bg-slate-200 dark:bg-slate-800 rounded" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-3 w-16 bg-slate-200 dark:bg-slate-800 rounded" })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "space-y-3",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-5 w-3/4 bg-slate-200 dark:bg-slate-800 rounded" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-5 w-2/3 bg-slate-200 dark:bg-slate-800 rounded" })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-3 w-1/2 bg-slate-200 dark:bg-slate-800 rounded" })
-							]
-						}, idx))
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800",
-						children: Array.from({ length: 8 }).map((_, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "px-4 py-3.5 flex items-center gap-4 animate-pulse",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-3 w-20 bg-slate-200 dark:bg-slate-800 rounded" }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-4 w-48 bg-slate-200 dark:bg-slate-800 rounded" }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-4 w-48 bg-slate-200 dark:bg-slate-800 rounded ml-auto" })
-							]
-						}, idx))
-					}) : filteredSections.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "py-16 px-6 text-center bg-white dark:bg-slate-900/60 rounded-xl border border-dashed border-slate-300 dark:border-slate-800",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-3 text-slate-400",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CalendarOff, { className: "w-6 h-6" })
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-								className: "font-display text-base font-bold text-slate-900 dark:text-white",
-								children: "No Matches Found"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mt-1",
-								children: "There are no scheduled or active games matching your selected league, date, or search filter."
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "mt-5 flex items-center justify-center gap-2.5 flex-wrap",
-								children: [(activeFilter !== "ALL" || searchQuery) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: handleResetFilters,
-									className: "px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors",
-									children: "Reset Filters"
-								}), dateOffset !== 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => setDateOffset(0),
-									className: "px-4 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors",
-									children: "Jump to Today"
-								})]
-							})
-						]
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "space-y-8",
-						children: filteredSections.map(({ league, events }) => {
-							const liveInLeague = events.filter((e) => e.state === "in").length;
-							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-								className: "space-y-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-baseline justify-between gap-3 px-0.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-baseline gap-2.5 flex-wrap",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-											className: "font-display text-base font-bold tracking-tight text-slate-900 dark:text-white",
-											children: league.name
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "font-mono tabular-nums",
-												children: [
-													events.length,
-													" ",
-													events.length === 1 ? "game" : "games"
-												]
-											}), liveInLeague > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												"aria-hidden": "true",
-												children: "·"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "inline-flex items-center gap-1.5 font-mono font-semibold text-rose-600 dark:text-rose-400 tabular-nums",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														"aria-hidden": "true",
-														className: "w-1.5 h-1.5 rounded-full bg-rose-500 animate-live-dot"
-													}),
-													liveInLeague,
-													" live"
-												]
-											})] })]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					ref: mainScrollRef,
+					className: "flex-1 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6",
+						children: [layoutMode !== "calendar" && !isInitialLoading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FavoritesStrip, {
+							games: dailyStarredGames,
+							onSelectGame: setSelectedGame
+						}), layoutMode === "calendar" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CalendarView, {
+							scale: calendarScale,
+							onChangeScale: setCalendarScale,
+							anchorDate,
+							events: filteredCalendarEvents,
+							isLoading: isCalendarLoading,
+							isStarred: isTeamStarred,
+							onToggleStar: toggleFavoriteTeam,
+							onOpenDetail: setSelectedGame,
+							onLaunchPip: launchGameInPip,
+							onExportIcs: handleExportGameIcs,
+							onJumpToDay: handleJumpToDay,
+							onResetFilters: handleResetFilters,
+							hasActiveFilter: activeFilter !== "ALL" || Boolean(searchQuery.trim())
+						}) : isInitialLoading ? layoutMode === "grid" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4",
+							children: Array.from({ length: 6 }).map((_, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "h-44 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 animate-pulse flex flex-col justify-between",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex justify-between",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-3 w-20 bg-slate-200 dark:bg-slate-800 rounded" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-3 w-16 bg-slate-200 dark:bg-slate-800 rounded" })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-3",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-5 w-3/4 bg-slate-200 dark:bg-slate-800 rounded" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-5 w-2/3 bg-slate-200 dark:bg-slate-800 rounded" })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-3 w-1/2 bg-slate-200 dark:bg-slate-800 rounded" })
+								]
+							}, idx))
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800",
+							children: Array.from({ length: 8 }).map((_, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "px-4 py-3.5 flex items-center gap-4 animate-pulse",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-3 w-20 bg-slate-200 dark:bg-slate-800 rounded" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-4 w-48 bg-slate-200 dark:bg-slate-800 rounded" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-4 w-48 bg-slate-200 dark:bg-slate-800 rounded ml-auto" })
+								]
+							}, idx))
+						}) : filteredSections.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-6",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "py-16 px-6 text-center bg-white dark:bg-slate-900/60 rounded-xl border border-dashed border-slate-300 dark:border-slate-800",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-3 text-slate-400",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CalendarOff, { className: "w-6 h-6" })
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+										className: "font-display text-base font-bold text-slate-900 dark:text-white",
+										children: "No Matches Found"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mt-1",
+										children: "There are no scheduled or active games matching your selected league, date, or search filter."
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "mt-5 flex items-center justify-center gap-2.5 flex-wrap",
+										children: [(activeFilter !== "ALL" || searchQuery) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: handleResetFilters,
+											className: "px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors",
+											children: "Reset Filters"
+										}), dateOffset !== 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => setDateOffset(0),
+											className: "px-4 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors",
+											children: "Jump to Today"
 										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-xs text-slate-500 dark:text-slate-400 hidden sm:inline",
-										children: league.category
-									})]
-								}), layoutMode === "grid" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4",
-									children: events.map((game) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GameCard, {
-										game,
-										isStarred: isTeamStarred,
-										onToggleStar: toggleFavoriteTeam,
-										onLaunchPip: launchGameInPip,
-										onOpenDetail: setSelectedGame,
-										onExportIcs: handleExportGameIcs
-									}, game.id))
-								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden",
-									children: events.map((game) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GameListRow, {
-										game,
-										isStarred: isTeamStarred,
-										onToggleStar: toggleFavoriteTeam,
-										onLaunchPip: launchGameInPip,
-										onOpenDetail: setSelectedGame,
-										onExportIcs: handleExportGameIcs
-									}, game.id))
-								})]
-							}, league.id);
-						})
-					})]
+									})
+								]
+							}), !searchQuery.trim() && activeFilter.startsWith("LEAGUE:") && (() => {
+								const selectedId = activeFilter.slice(7);
+								if (!supportsStandings(selectedId)) return null;
+								const league = LEAGUES.find((l) => l.id === selectedId);
+								if (!league) return null;
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LeagueStandings, {
+									leagueId: selectedId,
+									leagueName: league.name,
+									isStarred: isTeamStarred,
+									onToggleStar: toggleFavoriteTeam
+								});
+							})()]
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "space-y-8",
+							children: filteredSections.map(({ league, events }) => {
+								const liveInLeague = events.filter((e) => e.state === "in").length;
+								const showStandings = !searchQuery.trim() && (activeFilter === "ALL" || activeFilter.startsWith("LEAGUE:")) && supportsStandings(league.id);
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+									className: "space-y-3",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-baseline justify-between gap-3 px-0.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-baseline gap-2.5 flex-wrap",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+													className: "font-display text-base font-bold tracking-tight text-slate-900 dark:text-white",
+													children: league.name
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "font-mono tabular-nums",
+														children: [
+															events.length,
+															" ",
+															events.length === 1 ? "game" : "games"
+														]
+													}), liveInLeague > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														"aria-hidden": "true",
+														children: "·"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "inline-flex items-center gap-1.5 font-mono font-semibold text-rose-600 dark:text-rose-400 tabular-nums",
+														children: [
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																"aria-hidden": "true",
+																className: "w-1.5 h-1.5 rounded-full bg-rose-500 animate-live-dot"
+															}),
+															liveInLeague,
+															" live"
+														]
+													})] })]
+												})]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-xs text-slate-500 dark:text-slate-400 hidden sm:inline",
+												children: league.category
+											})]
+										}),
+										layoutMode === "grid" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4",
+											children: events.map((game) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GameCard, {
+												game,
+												isStarred: isTeamStarred,
+												onToggleStar: toggleFavoriteTeam,
+												onLaunchPip: launchGameInPip,
+												onOpenDetail: setSelectedGame,
+												onExportIcs: handleExportGameIcs
+											}, game.id))
+										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden",
+											children: events.map((game) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GameListRow, {
+												game,
+												isStarred: isTeamStarred,
+												onToggleStar: toggleFavoriteTeam,
+												onLaunchPip: launchGameInPip,
+												onOpenDetail: setSelectedGame,
+												onExportIcs: handleExportGameIcs
+											}, game.id))
+										}),
+										showStandings && supportsStandings(league.id) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LeagueStandings, {
+											leagueId: league.id,
+											leagueName: league.name,
+											isStarred: isTeamStarred,
+											onToggleStar: toggleFavoriteTeam
+										})
+									]
+								}, league.id);
+							})
+						})]
+					})
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GameDetailDrawer, {
@@ -59285,6 +60448,10 @@ function App() {
     left: calc(var(--spacing) * 3);
   }
 
+  .isolate {
+    isolation: isolate;
+  }
+
   .z-10 {
     z-index: 10;
   }
@@ -59527,6 +60694,10 @@ function App() {
     height: calc(var(--spacing) * 44);
   }
 
+  .h-52 {
+    height: calc(var(--spacing) * 52);
+  }
+
   .h-full {
     height: 100%;
   }
@@ -59603,6 +60774,10 @@ function App() {
     width: calc(var(--spacing) * 5);
   }
 
+  .w-5\/6 {
+    width: 83.3333%;
+  }
+
   .w-6 {
     width: calc(var(--spacing) * 6);
   }
@@ -59637,6 +60812,10 @@ function App() {
 
   .w-28 {
     width: calc(var(--spacing) * 28);
+  }
+
+  .w-36 {
+    width: calc(var(--spacing) * 36);
   }
 
   .w-40 {
@@ -59683,12 +60862,20 @@ function App() {
     max-width: 130px;
   }
 
+  .max-w-\[135px\] {
+    max-width: 135px;
+  }
+
   .max-w-\[140px\] {
     max-width: 140px;
   }
 
   .max-w-\[200px\] {
     max-width: 200px;
+  }
+
+  .max-w-\[240px\] {
+    max-width: 240px;
   }
 
   .max-w-\[380px\] {
@@ -59964,6 +61151,10 @@ function App() {
     overflow-y: auto;
   }
 
+  .overscroll-contain {
+    overscroll-behavior: contain;
+  }
+
   .rounded {
     border-radius: .25rem;
   }
@@ -60169,6 +61360,16 @@ function App() {
   @supports (color: color-mix(in lab, red, red)) {
     .bg-amber-500\/5 {
       background-color: color-mix(in oklab, var(--color-amber-500) 5%, transparent);
+    }
+  }
+
+  .bg-amber-500\/8 {
+    background-color: #f99c0014;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-amber-500\/8 {
+      background-color: color-mix(in oklab, var(--color-amber-500) 8%, transparent);
     }
   }
 
@@ -60723,6 +61924,14 @@ function App() {
     padding-top: calc(var(--spacing) * 3);
   }
 
+  .pr-1 {
+    padding-right: var(--spacing);
+  }
+
+  .pr-1\.5 {
+    padding-right: calc(var(--spacing) * 1.5);
+  }
+
   .pr-2 {
     padding-right: calc(var(--spacing) * 2);
   }
@@ -60747,12 +61956,24 @@ function App() {
     padding-bottom: calc(var(--spacing) * 4);
   }
 
+  .pl-1 {
+    padding-left: var(--spacing);
+  }
+
+  .pl-1\.5 {
+    padding-left: calc(var(--spacing) * 1.5);
+  }
+
   .pl-2 {
     padding-left: calc(var(--spacing) * 2);
   }
 
   .pl-2\.5 {
     padding-left: calc(var(--spacing) * 2.5);
+  }
+
+  .pl-3 {
+    padding-left: calc(var(--spacing) * 3);
   }
 
   .pl-9 {
@@ -61142,6 +62363,12 @@ function App() {
     user-select: none;
   }
 
+  @media (hover: hover) {
+    :is(:where(.group):hover .group-hover\:text-slate-700) {
+      color: var(--color-slate-700);
+    }
+  }
+
   .selection\:bg-emerald-500\/25 ::selection {
     background-color: #00bb7f40;
   }
@@ -61466,6 +62693,10 @@ function App() {
     opacity: .4;
   }
 
+  .disabled\:opacity-50:disabled {
+    opacity: .5;
+  }
+
   .disabled\:opacity-60:disabled {
     opacity: .6;
   }
@@ -61487,6 +62718,10 @@ function App() {
       display: inline-flex;
     }
 
+    .sm\:table-cell {
+      display: table-cell;
+    }
+
     .sm\:min-h-\[118px\] {
       min-height: 118px;
     }
@@ -61505,6 +62740,10 @@ function App() {
 
     .sm\:w-\[440px\] {
       width: 440px;
+    }
+
+    .sm\:max-w-\[180px\] {
+      max-width: 180px;
     }
 
     .sm\:flex-nowrap {
@@ -61605,6 +62844,18 @@ function App() {
       display: inline-flex;
     }
 
+    .lg\:h-full {
+      height: 100%;
+    }
+
+    .lg\:h-screen {
+      height: 100vh;
+    }
+
+    .lg\:min-h-0 {
+      min-height: 0;
+    }
+
     .lg\:flex-shrink-0, .lg\:shrink-0 {
       flex-shrink: 0;
     }
@@ -61614,8 +62865,24 @@ function App() {
       translate: var(--tw-translate-x) var(--tw-translate-y);
     }
 
+    .lg\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .lg\:flex-row {
       flex-direction: row;
+    }
+
+    .lg\:overflow-hidden {
+      overflow: hidden;
+    }
+
+    .lg\:overflow-y-auto {
+      overflow-y: auto;
+    }
+
+    .lg\:overscroll-contain {
+      overscroll-behavior: contain;
     }
   }
 
@@ -61628,6 +62895,10 @@ function App() {
       width: calc(var(--spacing) * 60);
     }
 
+    .xl\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .xl\:grid-cols-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -61635,6 +62906,16 @@ function App() {
 
   :where(.dark\:divide-slate-800:where(.dark, .dark *) > :not(:last-child)) {
     border-color: var(--color-slate-800);
+  }
+
+  :where(.dark\:divide-slate-800\/70:where(.dark, .dark *) > :not(:last-child)) {
+    border-color: #1d293db3;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    :where(.dark\:divide-slate-800\/70:where(.dark, .dark *) > :not(:last-child)) {
+      border-color: color-mix(in oklab, var(--color-slate-800) 70%, transparent);
+    }
   }
 
   :where(.dark\:divide-slate-800\/80:where(.dark, .dark *) > :not(:last-child)) {
@@ -61692,6 +62973,16 @@ function App() {
   @supports (color: color-mix(in lab, red, red)) {
     .dark\:border-slate-800\/80:where(.dark, .dark *) {
       border-color: color-mix(in oklab, var(--color-slate-800) 80%, transparent);
+    }
+  }
+
+  .dark\:bg-amber-500\/10:where(.dark, .dark *) {
+    background-color: #f99c001a;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .dark\:bg-amber-500\/10:where(.dark, .dark *) {
+      background-color: color-mix(in oklab, var(--color-amber-500) 10%, transparent);
     }
   }
 
@@ -61938,6 +63229,10 @@ function App() {
   }
 
   @media (hover: hover) {
+    :is(:where(.group):hover .dark\:group-hover\:text-slate-200:where(.dark, .dark *)) {
+      color: var(--color-slate-200);
+    }
+
     .dark\:hover\:border-emerald-500\/40:where(.dark, .dark *):hover {
       border-color: #00bb7f66;
     }
